@@ -27,8 +27,29 @@ component extends="org.lucee.cfml.test.LuceeTestCase" labels="lcov" {
 
 		expect(jsonFilePaths).notToBeEmpty("Should have generated JSON files");
 
-		// Load the first JSON file - this has blocks, not line-level coverage yet
-		var jsonData = deserializeJSON(fileRead(jsonFilePaths[1]));
+		// if-*.cfm produces several JSON files; do not assume the first one is if-block-double-count.cfm
+		var jsonData = {};
+		cfloop(array=jsonFilePaths, item="local.jsonPath") {
+			var candidate = deserializeJSON(fileRead(jsonPath));
+			var marker = jsonPath;
+			if (structKeyExists(candidate, "metadata") && structKeyExists(candidate.metadata, "script-name")) {
+				marker &= " " & candidate.metadata["script-name"];
+			}
+			if (structKeyExists(candidate, "files")) {
+				cfloop(collection=candidate.files, item="local.fileEntry") {
+					if (isStruct(fileEntry)) {
+						marker &= " " & (fileEntry.path ?: "") & " " & (fileEntry.source ?: "");
+					} else {
+						marker &= " " & toString(fileEntry);
+					}
+				}
+			}
+			if (findNoCase("if-block-double-count", marker)) {
+				jsonData = candidate;
+				break;
+			}
+		}
+		expect(structCount(jsonData)).toBeGT(0, "Should have found JSON for if-block-double-count.cfm");
 
 		// Get the first (and only) file index from the JSON
 		var fileIdx = structKeyArray(jsonData.files)[1];
