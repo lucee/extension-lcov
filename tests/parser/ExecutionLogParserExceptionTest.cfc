@@ -29,7 +29,7 @@ component extends="org.lucee.cfml.test.LuceeTestCase" labels="lcov" {
 					"unit=MICROSECONDS",
 					"min-time=0",
 					"",  // First empty line (end of metadata)
-					"0" & chr(9) & testFilePath,
+					"0:" & testFilePath,  // .exl file section is "index:path"
 					"",  // Second empty line (end of files, start of coverage - but no coverage data)
 					""   // File might end here
 				];
@@ -75,7 +75,7 @@ component extends="org.lucee.cfml.test.LuceeTestCase" labels="lcov" {
 					"unit=MICROSECONDS",
 					"min-time=0",
 					"",
-					"0" & chr(9) & testFilePath,
+					"0:" & testFilePath,  // .exl file section is "index:path"
 					""  // Second empty line then EOF
 				];
 
@@ -109,7 +109,7 @@ component extends="org.lucee.cfml.test.LuceeTestCase" labels="lcov" {
 					"unit=MICROSECONDS",
 					"min-time=0",
 					"",  // First empty line (end of metadata)
-					"0" & chr(9) & "D:\nonexistent\file.cfm",  // This file doesn't exist
+					"0:" & "D:\nonexistent\file.cfm",  // This file doesn't exist; .exl file section is "index:path"
 					"",  // Second empty line
 					""
 				];
