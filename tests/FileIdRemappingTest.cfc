@@ -150,8 +150,9 @@ component extends="org.lucee.cfml.test.LuceeTestCase" labels="lcov" {
 	}
 
 	private void function outputDebugInfo( required string sourceDir, required string reversedDir, required string outputDir2x, required string outputDirModified ) {
-		var json2x = deserializeJSON( fileRead( arguments.outputDir2x & "/file-F72B577-basic.cfm.json" ) );
-		var jsonMod = deserializeJSON( fileRead( arguments.outputDirModified & "/file-F72B577-basic.cfm.json" ) );
+		// Filenames include a short hash of the source path, so do not hard-code them
+		systemOutput( "json-original: " & arrayToList( directoryList( arguments.outputDir2x, false, "array", "file-*.json" ) ), true );
+		systemOutput( "json-modified: " & arrayToList( directoryList( arguments.outputDirModified, false, "array", "file-*.json" ) ), true );
 	}
 
 	private void function validateIdenticalCoverage( required string outputDir2x, required string outputDirModified ) {
